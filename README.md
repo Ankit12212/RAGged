@@ -4,60 +4,40 @@
 
 This project demonstrates Retrieval-Augmented Generation (RAG) using LangChain, ChromaDB, and Sentence Transformers. It includes workflows for loading, chunking, embedding, and storing documents, with support for PDF and text files.
 
-## Directory Structure
+## PDF Ingestion and RAG Pipeline Overview
 
-```
-RAG/
-├── data/              # Contains raw and processed data (ignored by git)
-│   ├── pdf/           # PDF files
-│   ├── text_files/    # Text files
-│   └── vector_store/  # ChromaDB vector store
-├── notebook/          # Jupyter notebooks for code and experiments
-├── requirements.txt   # Python dependencies
-├── README/            # Project documentation
-│   └── README.md      # This guide
-└── .gitignore         # Git ignore rules
-```
+This repository contains a notebook `notebook/pdf_load.ipynb` that demonstrates a full pipeline for ingesting PDF documents and enabling Retrieval-Augmented Generation (RAG) using vector search and LLMs. Below is an overview of the main steps:
 
-## Setup Instructions
+## 1. Document Loading
 
-1. **Clone the repository**
-   ```sh
-   git clone <repo-url>
-   cd RAG
-   ```
-2. **Create and activate a Python environment**
-   ```sh
-   python -m venv venv
-   venv\Scripts\activate
-   source venv/bin/activate
-   ```
-3. **Install dependencies**
-   ```sh
-   pip install -r requirements.txt
-   # If using Jupyter notebooks:
-   pip install notebook
-   ```
-4. **Install additional packages if needed**
-   - For PDF support:
-     ```sh
-     pip install pymupdf
-     ```
-   - For embeddings:
-     ```sh
-     pip install sentence-transformers
-     ```
-   - For vector store:
-     ```sh
-     pip install chromadb
-     ```
+- Uses `PyMuPDFLoader` from LangChain to load all PDF files from the `data/pdf/` directory.
+- Each document is tagged with metadata (source file, file type).
 
-## Running the Project
+## 2. Document Splitting
 
-- **Jupyter Notebooks**: Navigate to the `notebook/` folder and open notebooks in Jupyter Lab or VS Code.
-- **Data Preparation**: Place your PDF and text files in the respective folders under `data/`.
-- **Document Loading**: Use provided notebook cells to load and chunk documents.
-- **Embedding & Vector Store**: Generate embeddings and store them in ChromaDB using the provided classes and functions.
+- Documents are split into manageable chunks using `RecursiveCharacterTextSplitter`.
+- Chunk size and overlap are configurable for optimal retrieval.
+
+## 3. Embedding Generation
+
+- Text chunks are converted to vector embeddings using `SentenceTransformer` (`all-MiniLM-L6-v2`).
+- Embeddings are generated for each chunk for semantic search.
+
+## 4. Vector Store
+
+- Embeddings and metadata are stored in a persistent ChromaDB vector store (`data/vector_store/`).
+- Each chunk is indexed with a unique ID and metadata for efficient retrieval.
+
+## 5. Retrieval
+
+- The `RAGRetriever` class enables semantic search over the vector store.
+- Queries are embedded and matched against stored chunks using cosine similarity.
+- Top-5 relevant chunks are returned with metadata and similarity scores.
+
+## 6. LLM Integration
+
+- The pipeline integrates with Groq LLM `gemma2-9b-it` via `langchain_groq` for answer generation.
+- Retrieved context is passed to the LLM to answer user queries using a prompt template.
 
 ## Tips
 
