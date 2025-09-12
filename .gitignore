@@ -1,2 +1,6 @@
 # Ignore data folder
 /data/
+# Ignore Python virtual environment
+venv/
+# Ignore environment variable files
+.env
